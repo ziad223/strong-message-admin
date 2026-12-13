@@ -12,6 +12,7 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  LifeBuoy,
   Megaphone,
   Menu,
   Settings,
@@ -50,20 +51,30 @@ export function AdminShell({ locale, dict, children }: AdminShellProps) {
     { href: `/${locale}/flows`, label: dict.admin.nav.flows, icon: Bot },
     { href: `/${locale}/developers`, label: dict.admin.nav.developers, icon: Code2 },
     {
+      href: `/${locale}/users`,
+      label: locale === "ar" ? "المستخدمون والصلاحيات" : "Users & Roles",
+      icon: Users,
+    },
+    {
       href: `/${locale}/billing`,
       label: locale === "ar" ? "الرصيد والفواتير" : "Billing & Wallet",
       icon: CreditCard,
     },
     {
+      href: `/${locale}/support`,
+      label: locale === "ar" ? "الدعم الفني" : "Support Desk",
+      icon: LifeBuoy,
+    },
+    {
       href: `/${locale}/notifications`,
-      label: locale === "ar" ? "الإشعارات" : "Notifications",
+      label: locale === "ar" ? "الإشعارات والتدقيق" : "Notifications & Audit",
       icon: Bell,
       badge: "3",
     },
     { href: `/${locale}/settings`, label: dict.admin.nav.settings, icon: Settings },
     {
       href: `/${locale}/profile`,
-      label: locale === "ar" ? "الملف الشخصي والحساب" : "Profile & Account",
+      label: locale === "ar" ? "البروفايل والباقة والنظام" : "Profile, Plan & Health",
       icon: UserCircle,
     },
   ];

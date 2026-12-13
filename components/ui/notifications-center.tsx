@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -95,6 +95,20 @@ export function NotificationsCenter({
       ]
     : [
         {
+          id: "an-audit-901",
+          category: "billing",
+          title: isAr
+            ? "تدقيق أمني: شحن رصيد +400 ر.س بواسطة سارة المنصور"
+            : "Security Audit: +400 SAR Recharged by Sarah Al-Mansoor",
+          description: isAr
+            ? "تمت عملية الشحن عبر Mada •••• 4421 وتوثيقها بالمعرف AUD-RCG-901 للمستخدم USR-ADM-101."
+            : "Recharged via Mada •••• 4421 and logged under Ref AUD-RCG-901 for user USR-ADM-101.",
+          time: isAr ? "منذ 12 دقيقة" : "12m ago",
+          read: false,
+          href: `/${locale}/billing`,
+          actionLabel: isAr ? "سجل التدقيق المالي" : "View Billing Audit",
+        },
+        {
           id: "an-1",
           category: "meta",
           title: isAr
@@ -153,6 +167,23 @@ export function NotificationsCenter({
       ];
 
   const [items, setItems] = useState<NotificationItem[]>(initialItems);
+
+  useEffect(() => {
+    if (isSuper) return;
+    try {
+      const raw = window.localStorage.getItem("store_message_admin_audit_notifs_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as NotificationItem[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setItems([...parsed, ...initialItems]);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const unreadCount = items.filter((i) => !i.read).length;
 
   const markAllRead = () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
 
 export interface SelectOption {
   value: string;
@@ -405,6 +405,351 @@ export function MultiSelect({
                 </button>
               );
             })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface SmartRelationalSelectProps {
+  label?: string;
+  multiple?: boolean;
+  value?: string;
+  values?: string[];
+  onChange?: (value: string) => void;
+  onChangeMulti?: (values: string[]) => void;
+  options: SelectOption[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  quickAddTitle?: string;
+  quickAddLabelPlaceholder?: string;
+  quickAddMetaPlaceholder?: string;
+  quickAddButtonLabel?: string;
+  onQuickAdd?: (input: { label: string; meta: string }) => SelectOption | void;
+  hint?: string;
+}
+
+export function SmartRelationalSelect({
+  label,
+  multiple = false,
+  value = "",
+  values = [],
+  onChange,
+  onChangeMulti,
+  options,
+  placeholder = "Select record...",
+  searchPlaceholder = "Search records...",
+  quickAddTitle = "Quick Add Record",
+  quickAddLabelPlaceholder = "Record name...",
+  quickAddMetaPlaceholder = "Code / Badge (optional)",
+  quickAddButtonLabel = "Add & Select",
+  onQuickAdd,
+  hint,
+}: SmartRelationalSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [addingMode, setAddingMode] = useState(false);
+  const [draftLabel, setDraftLabel] = useState("");
+  const [draftMeta, setDraftMeta] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setAddingMode(false);
+      }
+    }
+    function onEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setAddingMode(false);
+      }
+    }
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return options;
+    const q = query.toLowerCase();
+    return options.filter(
+      (o) =>
+        o.label.toLowerCase().includes(q) ||
+        o.value.toLowerCase().includes(q) ||
+        o.description?.toLowerCase().includes(q) ||
+        o.badge?.toLowerCase().includes(q)
+    );
+  }, [options, query]);
+
+  const selectedSingle = useMemo(
+    () => (!multiple ? options.find((o) => o.value === value) : undefined),
+    [multiple, options, value]
+  );
+
+  const toggleMulti = (val: string) => {
+    if (!onChangeMulti) return;
+    if (values.includes(val)) {
+      onChangeMulti(values.filter((v) => v !== val));
+    } else {
+      onChangeMulti([...values, val]);
+    }
+  };
+
+  const handleQuickCreate = () => {
+    const cleanLabel = draftLabel.trim() || query.trim();
+    if (!cleanLabel || !onQuickAdd) return;
+    const created = onQuickAdd({ label: cleanLabel, meta: draftMeta.trim() });
+    if (created) {
+      if (multiple && onChangeMulti) {
+        if (!values.includes(created.value)) {
+          onChangeMulti([...values, created.value]);
+        }
+      } else if (!multiple && onChange) {
+        onChange(created.value);
+        setOpen(false);
+      }
+    }
+    setDraftLabel("");
+    setDraftMeta("");
+    setQuery("");
+    setAddingMode(false);
+  };
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      {label && (
+        <label className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-700">
+          {label}
+        </label>
+      )}
+
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setOpen((p) => !p)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen((p) => !p);
+          }
+        }}
+        className={`flex min-h-[46px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-start transition-all cursor-pointer ${
+          open
+            ? "border-emerald-500 bg-white ring-4 ring-emerald-500/12 shadow-sm"
+            : "border-slate-200/90 bg-white hover:border-emerald-300 shadow-2xs"
+        }`}
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {multiple ? (
+            values.length === 0 ? (
+              <span className="text-xs font-medium text-slate-400">{placeholder}</span>
+            ) : (
+              values.map((val) => {
+                const opt = options.find((o) => o.value === val);
+                return (
+                  <span
+                    key={val}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900"
+                  >
+                    <span className="truncate max-w-[180px]">{opt?.label ?? val}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleMulti(val);
+                      }}
+                      className="text-emerald-700 hover:text-rose-600 cursor-pointer"
+                      aria-label="Remove item"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                );
+              })
+            )
+          ) : selectedSingle ? (
+            <div className="flex min-w-0 items-center gap-2">
+              {selectedSingle.icon && (
+                <span className="shrink-0 text-emerald-600">{selectedSingle.icon}</span>
+              )}
+              <span className="truncate text-xs font-bold text-slate-900">
+                {selectedSingle.label}
+              </span>
+              {selectedSingle.badge && (
+                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900">
+                  {selectedSingle.badge}
+                </span>
+              )}
+            </div>
+          ) : (
+            <span className="text-xs font-medium text-slate-400">{placeholder}</span>
+          )}
+        </div>
+
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform ${
+            open ? "rotate-180 text-emerald-600" : "text-slate-400"
+          }`}
+        />
+      </div>
+
+      {hint && !open && (
+        <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+      )}
+
+      {open && (
+        <div className="absolute z-50 mt-2 w-full min-w-[260px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-2xl">
+          {/* Search + Quick Add Header */}
+          <div className="flex items-center gap-1.5 pb-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-8 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                autoFocus
+              />
+            </div>
+
+            {onQuickAdd && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingMode((p) => !p);
+                  if (!draftLabel && query.trim()) setDraftLabel(query.trim());
+                }}
+                title={quickAddTitle}
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-extrabold text-emerald-900 transition hover:bg-emerald-100 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{quickAddTitle}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Inline Quick Add Drawer */}
+          {addingMode && onQuickAdd && (
+            <div className="mb-2 space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-emerald-950">
+                <span>{quickAddTitle}</span>
+                <button
+                  type="button"
+                  onClick={() => setAddingMode(false)}
+                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <input
+                type="text"
+                value={draftLabel}
+                onChange={(e) => setDraftLabel(e.target.value)}
+                placeholder={quickAddLabelPlaceholder}
+                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              />
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={draftMeta}
+                  onChange={(e) => setDraftMeta(e.target.value)}
+                  placeholder={quickAddMetaPlaceholder}
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleQuickCreate}
+                  className="shrink-0 rounded-lg bg-slate-950 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 cursor-pointer"
+                >
+                  {quickAddButtonLabel}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Records List */}
+          <div className="max-h-52 space-y-0.5 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <div className="px-3 py-4 text-center text-xs text-slate-400">
+                {onQuickAdd ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftLabel(query.trim());
+                      setAddingMode(true);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>
+                      {quickAddTitle}: {query.trim()}
+                    </span>
+                  </button>
+                ) : (
+                  "—"
+                )}
+              </div>
+            ) : (
+              filtered.map((opt) => {
+                const isSelected = multiple
+                  ? values.includes(opt.value)
+                  : opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      if (multiple) {
+                        toggleMulti(opt.value);
+                      } else if (onChange) {
+                        onChange(opt.value);
+                        setOpen(false);
+                        setQuery("");
+                      }
+                    }}
+                    className={`flex w-full items-start justify-between gap-2 rounded-xl px-3 py-2 text-start transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-emerald-50 text-emerald-950"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-xs font-bold">{opt.label}</span>
+                        {opt.badge && (
+                          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">
+                            {opt.badge}
+                          </span>
+                        )}
+                      </div>
+                      {opt.description && (
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                          {opt.description}
+                        </p>
+                      )}
+                    </div>
+                    <span
+                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center ${
+                        multiple ? "rounded-md" : "rounded-full"
+                      } ${
+                        isSelected
+                          ? "bg-emerald-600 text-white"
+                          : "border border-slate-300"
+                      }`}
+                    >
+                      {isSelected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       )}

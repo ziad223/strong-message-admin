@@ -1,17 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, CreditCard, Download, Sparkles, Wallet } from "lucide-react";
+import {
+  BellRing,
+  CheckCircle2,
+  CreditCard,
+  Download,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { StatusBadge } from "@/components/ui/custom-fields";
+import { PrecisionInput, StatusBadge } from "@/components/ui/custom-fields";
+
+interface RechargeAuditEntry {
+  refId: string;
+  amountSar: number;
+  userName: string;
+  userId: string;
+  role: string;
+  method: string;
+  time: string;
+}
+
+const AUDIT_NOTIFS_KEY = "store_message_admin_audit_notifs_v1";
 
 export function BillingClient({ locale }: { locale: Locale }) {
   const isAr = locale === "ar";
-  const [walletBalance, setWalletBalance] = useState(1575);
-  const [topUpAmount, setTopUpAmount] = useState("400");
-  const [topUpToast, setTopUpToast] = useState(false);
+  const [walletBalance, setWalletBalance] = useState(3975);
+  const [topUpChoice, setTopUpChoice] = useState("400");
+  const [customAmount, setCustomAmount] = useState("750");
+  const [auditAlert, setAuditAlert] = useState<{
+    amount: number;
+    refId: string;
+    user: string;
+    userId: string;
+  } | null>(null);
   const sarUnit = isAr ? "ر.س" : "SAR";
+
+  const [auditLogs, setAuditLogs] = useState<RechargeAuditEntry[]>([
+    {
+      refId: "AUD-RCG-901",
+      amountSar: 400,
+      userName: isAr ? "سارة المنصور" : "Sarah Al-Mansoor",
+      userId: "USR-ADM-101",
+      role: "Owner",
+      method: "Mada •••• 4421",
+      time: "2026-12-13 11:20",
+    },
+    {
+      refId: "AUD-RCG-884",
+      amountSar: 1500,
+      userName: isAr ? "عمر الحربي" : "Omar Al-Harbi",
+      userId: "USR-ADM-102",
+      role: "Supervisor",
+      method: "Apple Pay",
+      time: "2026-11-28 16:05",
+    },
+  ]);
 
   const invoices = [
     {
@@ -19,28 +66,76 @@ export function BillingClient({ locale }: { locale: Locale }) {
       date: "2026-12-01",
       item: isAr ? "باقة نمو الأعمال + رصيد محادثات" : "Growth Engine + Meta Wallet",
       amount: isAr ? "489 ر.س" : "489 SAR",
-      status: "paid",
     },
     {
       id: "INV-2026-11",
       date: "2026-11-01",
       item: isAr ? "باقة نمو الأعمال الشهرية" : "Growth Engine Monthly Plan",
       amount: isAr ? "489 ر.س" : "489 SAR",
-      status: "paid",
     },
     {
       id: "INV-2026-10",
       date: "2026-10-01",
       item: isAr ? "شحن رصيد رسائل تسويقية" : "Marketing Conversation Top-Up",
       amount: isAr ? "400 ر.س" : "400 SAR",
-      status: "paid",
     },
   ];
 
   const handleTopUp = () => {
-    setWalletBalance((b) => b + Number(topUpAmount));
-    setTopUpToast(true);
-    setTimeout(() => setTopUpToast(false), 2600);
+    const resolvedAmount =
+      topUpChoice === "custom" ? Number(customAmount) : Number(topUpChoice);
+    if (!Number.isFinite(resolvedAmount) || resolvedAmount <= 0) return;
+
+    const refId = `AUD-RCG-${Math.floor(910 + Math.random() * 89)}`;
+    const activeUser = isAr ? "سارة المنصور" : "Sarah Al-Mansoor";
+    const activeUserId = "USR-ADM-101";
+
+    setWalletBalance((b) => b + resolvedAmount);
+
+    const newLog: RechargeAuditEntry = {
+      refId,
+      amountSar: resolvedAmount,
+      userName: activeUser,
+      userId: activeUserId,
+      role: "Owner",
+      method: "Mada •••• 4421",
+      time: "2026-12-13 Now",
+    };
+    setAuditLogs((prev) => [newLog, ...prev]);
+    setAuditAlert({
+      amount: resolvedAmount,
+      refId,
+      user: activeUser,
+      userId: activeUserId,
+    });
+
+    // Persist audit notification so Notifications Center displays who recharged
+    try {
+      const existingRaw = window.localStorage.getItem(AUDIT_NOTIFS_KEY);
+      const existing = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
+      const notif = {
+        id: refId,
+        category: "billing",
+        title: isAr
+          ? `تدقيق أمني: شحن رصيد +${resolvedAmount.toLocaleString("en-US")} ر.س بواسطة ${activeUser}`
+          : `Security Audit: +${resolvedAmount.toLocaleString("en-US")} SAR recharged by ${activeUser}`,
+        description: isAr
+          ? `تم تنفيذ العملية وتوثيقها بالمعرف ${refId} للمستخدم ${activeUserId} (صلاحية Owner).`
+          : `Logged transaction ${refId} by user ${activeUserId} (Owner) for backend audit sync.`,
+        time: isAr ? "الآن" : "Just now",
+        read: false,
+        href: `/${locale}/billing`,
+        actionLabel: isAr ? "سجل التدقيق المالي" : "View Billing Audit",
+      };
+      window.localStorage.setItem(
+        AUDIT_NOTIFS_KEY,
+        JSON.stringify([notif, ...existing])
+      );
+    } catch {
+      // ignore storage errors
+    }
+
+    setTimeout(() => setAuditAlert(null), 5000);
   };
 
   return (
@@ -51,19 +146,33 @@ export function BillingClient({ locale }: { locale: Locale }) {
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           {isAr
-            ? "تابع استهلاك المحادثات الشهرية، اشحن رصيد رسائل Meta، وحمّل فواتيرك الضريبية."
-            : "Track monthly conversation quotas, top up your Meta message wallet, and download invoices."}
+            ? "تابع استهلاك المحادثات، اشحن بمبلغ ثابت أو مخصص، مع تسجيل أمني كامل لهوية من قام بالشحن."
+            : "Track usage, recharge fixed or custom SAR amounts, and record full user security audit logs."}
         </p>
       </div>
 
-      {topUpToast && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          <span>
-            {isAr
-              ? `تم شحن رصيد محفظة Meta بمبلغ ${topUpAmount} ر.س بنجاح`
-              : `Meta Wallet topped up by ${topUpAmount} SAR successfully`}
-          </span>
+      {/* Security Audit Notification Banner */}
+      {auditAlert && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-xs text-emerald-950 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5">
+            <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <div>
+              <div className="font-extrabold">
+                {isAr
+                  ? `تم شحن المحفظة بمبلغ ${auditAlert.amount.toLocaleString("en-US")} ر.س وتوثيق العملية أمنياً`
+                  : `Wallet recharged +${auditAlert.amount.toLocaleString("en-US")} SAR & logged to security audit`}
+              </div>
+              <div className="mt-0.5 text-[11px] text-emerald-800">
+                {isAr
+                  ? `المنفّذ: ${auditAlert.user} (${auditAlert.userId}) • المرجع: ${auditAlert.refId}`
+                  : `Actor: ${auditAlert.user} (${auditAlert.userId}) • Ref: ${auditAlert.refId}`}
+              </div>
+            </div>
+          </div>
+          <StatusBadge tone="emerald">
+            <CheckCircle2 className="h-3 w-3" />
+            {isAr ? "مُسجّل في التدقيق" : "Audit Recorded"}
+          </StatusBadge>
         </div>
       )}
 
@@ -117,7 +226,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
                 1 / 2
               </div>
             </div>
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3.5 col-span-2 sm:col-span-1">
+            <div className="col-span-2 rounded-2xl border border-slate-100 bg-slate-50 p-3.5 sm:col-span-1">
               <div className="text-[11px] text-slate-500">
                 {isAr ? "تاريخ التجديد" : "Next Billing"}
               </div>
@@ -128,7 +237,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        {/* Meta Conversation Wallet */}
+        {/* Meta Conversation Wallet with Custom "Other" Amount */}
         <div className="flex flex-col justify-between rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-950 via-slate-950 to-teal-950 p-6 text-white shadow-xl lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
@@ -144,8 +253,8 @@ export function BillingClient({ locale }: { locale: Locale }) {
             </div>
             <p className="mt-1.5 text-xs text-slate-300">
               {isAr
-                ? "يُخصم منه تلقائياً تكلفة المحادثات التسويقية والخدمية حسب تسعيرة Meta."
-                : "Used automatically for Meta per-conversation marketing & utility fees."}
+                ? "كل عملية شحن تُسجّل آلياً باسم المستخدم ومعرفه في سجل التدقيق والأمان."
+                : "Every recharge automatically logs operator name and User ID for security auditing."}
             </p>
           </div>
 
@@ -153,25 +262,110 @@ export function BillingClient({ locale }: { locale: Locale }) {
             <CustomSelect
               dark
               size="sm"
-              label={isAr ? "مبلغ الشحن الفوري" : "Quick Top-Up Amount"}
-              value={topUpAmount}
-              onChange={setTopUpAmount}
+              label={isAr ? "مبلغ الشحن الفوري" : "Top-Up Amount"}
+              value={topUpChoice}
+              onChange={setTopUpChoice}
               options={[
                 { value: "200", label: `200 ${sarUnit}` },
-                { value: "400", label: `400 ${sarUnit}`, badge: isAr ? "الأكثر طلباً" : "Popular" },
-                { value: "1000", label: `1,000 ${sarUnit}`, badge: isAr ? "+50 ر.س هدية" : "+50 SAR Bonus" },
+                {
+                  value: "400",
+                  label: `400 ${sarUnit}`,
+                  badge: isAr ? "الأكثر طلباً" : "Popular",
+                },
+                {
+                  value: "1000",
+                  label: `1,000 ${sarUnit}`,
+                  badge: isAr ? "+50 ر.س هدية" : "+50 SAR",
+                },
                 { value: "2000", label: `2,000 ${sarUnit}` },
+                {
+                  value: "custom",
+                  label: isAr ? "قيمة أخرى (مبلغ مخصص)" : "Other (Custom Amount)",
+                  badge: isAr ? "مخصص" : "Custom",
+                },
               ]}
             />
+
+            {topUpChoice === "custom" && (
+              <PrecisionInput
+                dark
+                type="number"
+                mono
+                min={50}
+                label={isAr ? "أدخل المبلغ المطلوب بالريال" : "Enter Custom Amount (SAR)"}
+                value={customAmount}
+                onChange={(e) => setCustomAmount(e.target.value)}
+                trailingBadge={sarUnit}
+              />
+            )}
+
             <button
               type="button"
               onClick={handleTopUp}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-xs font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
-              <span>{isAr ? "شحن الرصيد الآن" : "Top Up Wallet Now"}</span>
+              <span>{isAr ? "شحن الرصيد وتسجيل التدقيق" : "Top Up & Log Audit"}</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Security & Recharge Audit Log Table */}
+      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+          <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <span>
+              {isAr
+                ? "سجل التدقيق والأمان لعمليات الشحن (من قام بالشحن)"
+                : "Wallet Recharge Security & Audit Log"}
+            </span>
+          </h2>
+          <span className="font-mono text-[11px] text-slate-400">
+            API-Ready User Attribution
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-start text-xs">
+            <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
+              <tr>
+                <th className="px-5 py-3.5 text-start font-bold">Ref ID</th>
+                <th className="px-5 py-3.5 text-start font-bold">
+                  {isAr ? "المستخدم (الاسم والمعرف)" : "Recharged By (User)"}
+                </th>
+                <th className="px-5 py-3.5 text-start font-bold">
+                  {isAr ? "المبلغ" : "Amount"}
+                </th>
+                <th className="px-5 py-3.5 text-start font-bold">
+                  {isAr ? "الوسيلة" : "Method"}
+                </th>
+                <th className="px-5 py-3.5 text-start font-bold">
+                  {isAr ? "التوقيت" : "Time"}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {auditLogs.map((log) => (
+                <tr key={log.refId} className="hover:bg-slate-50/70">
+                  <td className="px-5 py-4 font-mono font-bold text-slate-900">
+                    {log.refId}
+                  </td>
+                  <td className="px-5 py-4">
+                    <div className="font-bold text-slate-950">{log.userName}</div>
+                    <div className="font-mono text-[11px] text-emerald-700">
+                      {log.userId} • {log.role}
+                    </div>
+                  </td>
+                  <td className="px-5 py-4 font-mono font-extrabold text-emerald-700">
+                    +{log.amountSar.toLocaleString("en-US")} {sarUnit}
+                  </td>
+                  <td className="px-5 py-4 text-slate-600">{log.method}</td>
+                  <td className="px-5 py-4 font-mono text-slate-500">{log.time}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
