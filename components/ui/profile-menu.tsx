@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getWebsiteUrl } from "@/lib/app-urls";
 import {
   Bell,
@@ -47,6 +48,7 @@ export function NotificationsMenu({
 export function ProfileMenu({ locale, variant }: ProfileMenuProps) {
   const isAr = locale === "ar";
   const isSuper = variant === "super-admin";
+  const router = useRouter();
   const [config] = usePlatformConfig();
   const avatarUrl = isSuper ? config.superAdminAvatar : config.adminAvatar;
 
@@ -205,7 +207,7 @@ export function ProfileMenu({ locale, variant }: ProfileMenuProps) {
             type="button"
             onClick={() => {
               setOpen(false);
-              window.location.assign(getWebsiteUrl(locale, "/login"));
+              router.push(`/${locale}/login`);
             }}
             className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 cursor-pointer"
           >

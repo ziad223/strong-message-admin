@@ -23,7 +23,7 @@ export function PrecisionInput({
   ...props
 }: PrecisionInputProps) {
   return (
-    <div className="w-full">
+    <div className="min-w-0 w-full">
       {label && (
         <label
           className={`mb-1.5 block text-xs font-semibold tracking-wide ${
@@ -210,7 +210,7 @@ export function PrecisionTextarea({
 }: PrecisionTextareaProps) {
   const length = typeof value === "string" ? value.length : 0;
   return (
-    <div className="w-full">
+    <div className="min-w-0 w-full">
       <div className="mb-1.5 flex items-center justify-between">
         {label && (
           <label
@@ -330,7 +330,7 @@ export function CopyField({
   };
 
   return (
-    <div className="w-full">
+    <div className="min-w-0 w-full">
       {label && (
         <label
           className={`mb-1.5 block text-xs font-semibold ${

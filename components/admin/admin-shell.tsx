@@ -39,6 +39,12 @@ export function AdminShell({ locale, dict, children }: AdminShellProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const isAuthPage =
+    pathname.endsWith("/login") || pathname.endsWith("/forgot-password");
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
   const navItems = [
     { href: `/${locale}`, label: dict.admin.nav.overview, icon: LayoutDashboard, exact: true },
     { href: `/${locale}/inbox`, label: dict.admin.nav.inbox, icon: Inbox, badge: "12" },
