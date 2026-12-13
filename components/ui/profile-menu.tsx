@@ -23,7 +23,6 @@ interface ProfileMenuProps {
 
 export function NotificationsMenu({
   locale,
-  variant = "admin",
 }: {
   locale: Locale;
   variant?: "admin" | "super-admin";
