@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sm-base" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B3B2E" />
+      <stop offset="50%" stop-color="#06281F" />
+      <stop offset="100%" stop-color="#031510" />
+    </linearGradient>
+    <linearGradient id="sm-ribbon-top" x1="14" y1="14" x2="48" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <linearGradient id="sm-ribbon-bottom" x1="16" y1="30" x2="49" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#sm-base)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#10B981" stroke-opacity="0.35" stroke-width="1.5" />
+  <!-- Upper geometric message fold -->
+  <path
+    d="M16 21C16 17.686 18.686 15 22 15H42C45.314 15 48 17.686 48 21V25.5C48 27.6 46.7 29.4 44.7 30.1L27.5 36.2C24.4 37.3 21.1 35 21.1 31.7V25.5L16 21Z"
+    fill="url(#sm-ribbon-top)"
+  />
+  <!-- Lower interlocking store-message tail -->
+  <path
+    d="M48 33.5V39C48 42.314 45.314 45 42 45H27.2L17.8 51.4C16.7 52.15 15.2 51.36 15.2 50.03V39.2C15.2 36.9 16.7 34.8 18.9 34.1L37.4 28.1C41.8 26.7 48 29.2 48 33.5Z"
+    fill="url(#sm-ribbon-bottom)"
+    fill-opacity="0.92"
+  />
+  <!-- Center precision highlight seam -->
+  <path
+    d="M23 24H37"
+    stroke="#ECFDF5"
+    stroke-opacity="0.85"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+  <!-- Luminous gold delivery signal -->
+  <circle cx="47.5" cy="16.5" r="4.5" fill="#FBBF24" stroke="#06281F" stroke-width="1.8" />
+</svg>
