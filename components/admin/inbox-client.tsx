@@ -225,16 +225,16 @@ export function InboxClient({ locale, dict }: { locale: Locale; dict: Dictionary
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold text-slate-950">{dict.admin.inbox.title}</h1>
         <StatusBadge tone="emerald" pulse>
           {dict.admin.wabaNumber}
         </StatusBadge>
       </div>
 
-      <div className="grid overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm lg:grid-cols-12 lg:h-[calc(100vh-12rem)]">
+      <div className="grid min-w-0 grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm lg:grid-cols-12 lg:h-[calc(100vh-12rem)]">
         {/* Column 1: Conversations List */}
-        <div className="flex flex-col border-b border-slate-200 lg:col-span-4 lg:border-b-0 lg:border-e xl:col-span-3">
+        <div className="flex min-w-0 max-h-72 flex-col border-b border-slate-200 lg:col-span-4 lg:max-h-none lg:border-b-0 lg:border-e xl:col-span-3">
           <div className="border-b border-slate-100 p-3.5 space-y-3">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -315,8 +315,8 @@ export function InboxClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
 
         {/* Column 2: Active Chat Thread */}
-        <div className="flex flex-col bg-[#f7faf8] lg:col-span-8 xl:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5">
+        <div className="flex min-w-0 flex-col bg-[#f7faf8] lg:col-span-8 xl:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-3.5 py-3 sm:px-5 sm:py-3.5">
             <div>
               <div className="text-sm font-extrabold text-slate-950">{activeConv.name}</div>
               <div dir="ltr" className="font-mono text-xs text-slate-500">
@@ -353,7 +353,7 @@ export function InboxClient({ locale, dict }: { locale: Locale; dict: Dictionary
             </div>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-5">
+          <div className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-5">
             {activeConv.messages.map((msg) => {
               if (msg.sender === "note") {
                 return (
@@ -404,7 +404,7 @@ export function InboxClient({ locale, dict }: { locale: Locale; dict: Dictionary
           </div>
 
           {/* Quick Reply Pills + Composer */}
-          <div className="border-t border-slate-200 bg-white p-4">
+          <div className="border-t border-slate-200 bg-white p-3 sm:p-4">
             <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
               <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-emerald-700">
                 <Sparkles className="h-3.5 w-3.5" />

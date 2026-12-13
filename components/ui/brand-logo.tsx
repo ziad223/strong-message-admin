@@ -12,7 +12,7 @@ export function BrandLogo({ locale, subtitle, dark = false, href }: BrandLogoPro
   const targetHref = href ?? `/${locale}`;
 
   return (
-    <Link href={targetHref} className="group inline-flex items-center gap-3 focus:outline-none">
+    <Link href={targetHref} className="group inline-flex min-w-0 items-center gap-2.5 sm:gap-3 focus:outline-none">
       <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b3b2e] via-[#06281f] to-[#031510] shadow-lg shadow-emerald-950/25 ring-1 ring-emerald-400/30 transition-all duration-300 group-hover:scale-105 group-hover:ring-emerald-400/60">
         <svg viewBox="0 0 64 64" fill="none" className="h-8 w-8" aria-hidden="true">
           <defs>
@@ -45,7 +45,7 @@ export function BrandLogo({ locale, subtitle, dark = false, href }: BrandLogoPro
         <span className="absolute -top-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#06281f] bg-amber-400 shadow-xs" />
       </div>
 
-      <div className="flex flex-col leading-none">
+      <div className="flex min-w-0 flex-col leading-none">
         <div className="flex items-center gap-1.5" dir="ltr">
           <span className={`text-[17px] font-extrabold tracking-tight ${dark ? "text-white" : "text-slate-950"}`}>
             Store
@@ -65,7 +65,7 @@ export function BrandLogo({ locale, subtitle, dark = false, href }: BrandLogoPro
         </div>
         {subtitle && (
           <span
-            className={`mt-1 text-[11px] font-semibold ${
+            className={`mt-1 max-w-[140px] truncate text-[10px] font-semibold sm:max-w-none sm:text-[11px] ${
               dark ? "text-slate-400" : "text-slate-500"
             }`}
           >

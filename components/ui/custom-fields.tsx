@@ -33,7 +33,7 @@ export function PrecisionInput({
           {label}
         </label>
       )}
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-0 w-full items-center">
         {leadingIcon && (
           <span className="pointer-events-none absolute start-3.5 text-slate-400">
             {leadingIcon}
@@ -41,7 +41,7 @@ export function PrecisionInput({
         )}
         <input
           {...props}
-          className={`w-full rounded-2xl border py-3 text-sm transition-all duration-200 focus:outline-none ${
+          className={`min-w-0 w-full rounded-2xl border py-3 text-sm transition-all duration-200 focus:outline-none ${
             leadingIcon ? "ps-10" : "ps-4"
           } ${trailingBadge ? "pe-20" : "pe-4"} ${
             mono ? "font-mono text-xs" : ""
@@ -108,7 +108,7 @@ export function PhoneCodeInput({
     COUNTRY_CODES.find((c) => c.code === countryCode) ?? COUNTRY_CODES[0];
 
   return (
-    <div className="relative w-full">
+    <div className="relative min-w-0 w-full">
       {label && (
         <label
           className={`mb-1.5 block text-xs font-semibold tracking-wide ${
@@ -120,7 +120,7 @@ export function PhoneCodeInput({
       )}
       <div
         dir="ltr"
-        className={`flex items-center rounded-2xl border transition-all duration-200 focus-within:ring-4 ${
+        className={`flex min-w-0 w-full items-center rounded-2xl border transition-all duration-200 focus-within:ring-4 ${
           dark
             ? "border-white/12 bg-slate-900/80 focus-within:border-emerald-400 focus-within:ring-emerald-500/15"
             : "border-slate-200/90 bg-white shadow-2xs hover:border-emerald-300 focus-within:border-emerald-500 focus-within:ring-emerald-500/12"
@@ -145,7 +145,7 @@ export function PhoneCodeInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full bg-transparent px-3.5 py-3 font-mono text-sm focus:outline-none ${
+          className={`min-w-0 flex-1 bg-transparent px-3.5 py-3 font-mono text-sm focus:outline-none ${
             dark ? "text-white placeholder:text-slate-500" : "text-slate-900 placeholder:text-slate-400"
           }`}
         />
@@ -230,7 +230,7 @@ export function PrecisionTextarea({
       <textarea
         value={value}
         {...props}
-        className={`w-full rounded-2xl border p-3.5 text-sm leading-relaxed transition-all duration-200 focus:outline-none ${
+        className={`min-w-0 w-full rounded-2xl border p-3.5 text-sm leading-relaxed transition-all duration-200 focus:outline-none ${
           dark
             ? "border-white/12 bg-slate-900/80 text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/15"
             : "border-slate-200/90 bg-white text-slate-900 shadow-2xs placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/12"
@@ -261,9 +261,9 @@ export function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 text-start cursor-pointer"
+      className="flex min-w-0 w-full items-center justify-between gap-3 sm:gap-4 text-start cursor-pointer"
     >
-      <span className="block">
+      <span className="block min-w-0 flex-1">
         {label && (
           <span
             className={`block text-sm font-semibold ${
@@ -342,13 +342,13 @@ export function CopyField({
       )}
       <div
         dir="ltr"
-        className={`flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 ${
+        className={`flex min-w-0 w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 ${
           dark
             ? "border-white/12 bg-slate-900/90 text-slate-200"
             : "border-slate-200 bg-slate-50/80 text-slate-800"
         }`}
       >
-        <code className="truncate font-mono text-xs">
+        <code className="min-w-0 flex-1 truncate font-mono text-xs">
           {revealed ? value : "••••••••••••••••••••••••••••••"}
         </code>
         <div className="flex shrink-0 items-center gap-1.5">

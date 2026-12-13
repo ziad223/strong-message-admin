@@ -22,6 +22,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -38,6 +40,8 @@ html[lang="en"] body {
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Architectural subtle grid pattern */

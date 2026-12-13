@@ -230,7 +230,7 @@ export function NotificationsCenter({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={3} />
         ) : (
@@ -264,7 +264,7 @@ export function NotificationsCenter({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={() => toggleRead(item.id)}

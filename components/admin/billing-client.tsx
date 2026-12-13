@@ -166,9 +166,9 @@ export function BillingClient({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Current Plan & Quota */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-7">
+        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-xs font-bold text-emerald-700">
@@ -228,7 +228,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
         </div>
 
         {/* Meta Conversation Wallet with Custom "Other" Amount */}
-        <div className="flex flex-col justify-between rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-950 via-slate-950 to-teal-950 p-6 text-white shadow-xl lg:col-span-5">
+        <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-950 via-slate-950 to-teal-950 p-4 text-white shadow-xl sm:p-6 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
@@ -238,7 +238,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
               <CreditCard className="h-5 w-5 text-slate-400" />
             </div>
 
-            <div className="mt-4 font-mono text-4xl font-extrabold text-white">
+            <div className="mt-4 font-mono text-3xl font-extrabold text-white sm:text-4xl">
               {walletBalance.toLocaleString("en-US")} {sarUnit}
             </div>
             <p className="mt-1.5 text-xs text-slate-300">
@@ -302,8 +302,8 @@ export function BillingClient({ locale }: { locale: Locale }) {
       </div>
 
       {/* Security & Recharge Audit Log Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-4 sm:px-6">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
             <span>
@@ -376,8 +376,8 @@ export function BillingClient({ locale }: { locale: Locale }) {
       </div>
 
       {/* Invoices Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-        <div className="border-b border-slate-100 px-6 py-4">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
           <h2 className="text-base font-extrabold text-slate-950">
             {isAr ? "سجل الفواتير الضريبية" : "Tax Invoices History"}
           </h2>

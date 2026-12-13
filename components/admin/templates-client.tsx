@@ -63,13 +63,13 @@ export function TemplatesClient({ locale, dict }: { locale: Locale; dict: Dictio
         <p className="mt-1 text-sm text-slate-500">{dict.admin.templates.subtitle}</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Builder Form */}
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-7"
+          className="min-w-0 space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-7"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <h2 className="text-base font-extrabold text-slate-950">
               {dict.admin.templates.studioTitle}
             </h2>
@@ -108,7 +108,7 @@ export function TemplatesClient({ locale, dict }: { locale: Locale; dict: Dictio
           </div>
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-700">
                 {dict.admin.templates.bodyLabel}
               </span>
@@ -163,7 +163,7 @@ export function TemplatesClient({ locale, dict }: { locale: Locale; dict: Dictio
         </form>
 
         {/* Live WhatsApp Phone Mockup */}
-        <div className="flex items-center justify-center rounded-3xl border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#071713] p-6 lg:col-span-5">
+        <div className="flex min-w-0 items-center justify-center rounded-3xl border border-slate-200/80 bg-gradient-to-br from-slate-900 to-[#071713] p-4 sm:p-6 lg:col-span-5">
           <div className="w-full max-w-[320px] overflow-hidden rounded-[36px] border-4 border-slate-800 bg-[#efeae2] shadow-2xl">
             <div className="flex items-center justify-between bg-[#075e54] px-4 py-3 text-white">
               <div className="flex items-center gap-2.5">

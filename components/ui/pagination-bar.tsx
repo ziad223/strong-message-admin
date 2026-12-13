@@ -85,15 +85,15 @@ export function PaginationBar({
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 text-xs sm:flex-row">
-      <div className="flex flex-wrap items-center gap-3 text-slate-600">
+    <div className="flex min-w-0 flex-col items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-3.5 py-3.5 text-xs sm:flex-row sm:px-5">
+      <div className="flex flex-wrap items-center justify-center gap-2.5 text-slate-600 sm:justify-start sm:gap-3">
         <span>
           {isAr
             ? `عرض ${start.toLocaleString("en-US")}–${end.toLocaleString("en-US")} من أصل ${totalItems.toLocaleString("en-US")} سجل`
             : `Showing ${start.toLocaleString("en-US")}–${end.toLocaleString("en-US")} of ${totalItems.toLocaleString("en-US")} records`}
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
           <span className="text-[11px] text-slate-400">
             {isAr ? "لكل صفحة:" : "Per page:"}
           </span>
@@ -111,7 +111,7 @@ export function PaginationBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           disabled={page <= 1}
@@ -122,7 +122,7 @@ export function PaginationBar({
           <span className="hidden sm:inline">{isAr ? "السابق" : "Prev"}</span>
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           {pages.map((p) => (
             <button
               key={p}

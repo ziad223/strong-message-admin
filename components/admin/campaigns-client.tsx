@@ -141,7 +141,7 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
       )}
 
       {/* Campaigns Table */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={7} />
         ) : (
@@ -250,7 +250,7 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
       {/* Modal for New Campaign */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -341,7 +341,7 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
       {/* Campaign Delivery Logs Modal */}
       {logsCampaign && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-base font-extrabold text-slate-950">

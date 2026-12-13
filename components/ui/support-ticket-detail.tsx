@@ -136,7 +136,7 @@ export function SupportTicketDetail({
         {/* ONLY Super Admin has permission to close/reopen/manage ticket status */}
         {isSuper && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="w-44">
+            <div className="w-full sm:w-44">
               <CustomSelect
                 size="sm"
                 value={ticket.status}
@@ -299,9 +299,9 @@ export function SupportTicketDetail({
 
         {/* Locked Notice for Admin when ticket is closed by Super Admin */}
         {!isSuper && isClosed ? (
-          <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-5 text-xs font-bold text-slate-700">
-            <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-slate-500" />
+          <div className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 p-4 text-xs font-bold text-slate-700 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Lock className="h-4 w-4 shrink-0 text-slate-500" />
               <span>
                 {isAr
                   ? "تم إغلاق هذه التذكرة من قِبل الدعم الفني (السوبر أدمن) ولا يمكن إضافة ردود جديدة عليها."
@@ -310,7 +310,7 @@ export function SupportTicketDetail({
             </div>
             <Link
               href={`/${locale}/support`}
-              className="rounded-xl bg-slate-950 px-3.5 py-2 text-[11px] font-bold text-white whitespace-nowrap"
+              className="shrink-0 rounded-xl bg-slate-950 px-3.5 py-2 text-center text-[11px] font-bold text-white whitespace-nowrap"
             >
               {isAr ? "فتح تذكرة جديدة" : "New Ticket"}
             </Link>
@@ -318,7 +318,7 @@ export function SupportTicketDetail({
         ) : (
           <form
             onSubmit={handleSendReply}
-            className="space-y-3 border-t border-slate-200 bg-white p-5"
+            className="space-y-3 border-t border-slate-200 bg-white p-4 sm:p-5"
           >
             {replyImages.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -344,7 +344,7 @@ export function SupportTicketDetail({
             )}
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <textarea
                   rows={3}
                   value={replyText}
@@ -361,7 +361,7 @@ export function SupportTicketDetail({
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
                   <ImagePlus className="h-4 w-4 text-emerald-600" />
                   <span>{isAr ? "رفع صورة" : "Image"}</span>

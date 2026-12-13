@@ -82,7 +82,7 @@ export function FlowsClient({ locale, dict }: { locale: Locale; dict: Dictionary
           <p className="mt-1 text-sm text-slate-500">{dict.admin.flows.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2">
             <ToggleSwitch
               checked={flowActive}
@@ -107,9 +107,9 @@ export function FlowsClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Visual Flow Canvas */}
-        <div className="rounded-3xl border border-slate-200/90 bg-dot-matrix bg-white p-6 shadow-xs lg:col-span-7">
+        <div className="min-w-0 rounded-3xl border border-slate-200/90 bg-dot-matrix bg-white p-4 shadow-xs sm:p-6 lg:col-span-7">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <Bot className="h-4 w-4 text-emerald-600" />
@@ -161,7 +161,7 @@ export function FlowsClient({ locale, dict }: { locale: Locale; dict: Dictionary
         </div>
 
         {/* Node Inspector */}
-        <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-5">
+        <div className="min-w-0 space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6 lg:col-span-5">
           <h2 className="border-b border-slate-100 pb-3 text-base font-extrabold text-slate-950">
             {nodes.find((n) => n.id === selectedNodeId)?.title}
           </h2>

@@ -80,7 +80,7 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-950">
           {dict.admin.settings.title}
@@ -89,8 +89,8 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
       </div>
 
       {/* Embedded Signup Status Card */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50/50 p-6 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3.5">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50/50 p-4 sm:flex-row sm:items-center sm:p-6">
+        <div className="flex min-w-0 items-start gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-emerald-600 text-white shadow-md">
             {config.storeLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -99,7 +99,7 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
               <BadgeCheck className="h-6 w-6" />
             )}
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-extrabold text-slate-950">
                 {dict.admin.settings.embeddedSignupTitle}
@@ -205,7 +205,7 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           {saved ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
@@ -262,7 +262,7 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
       {/* Invite Member Modal */}
       {inviteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 className="text-base font-extrabold text-slate-950">
                 {isAr ? "إضافة موظف إلى الصندوق الموحد" : "Invite Team Agent"}
@@ -338,7 +338,7 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
       {/* Meta Embedded Signup Wizard Modal */}
       {embedOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 className="text-base font-extrabold text-slate-950">
                 {isAr ? "معالج الربط الرسمي مع Meta Business" : "Meta Embedded Signup Wizard"}

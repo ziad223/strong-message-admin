@@ -161,17 +161,17 @@ export function OverviewClient({ locale, dict }: OverviewClientProps) {
             </div>
           </div>
 
-          <div className="mt-8 grid h-56 grid-cols-7 items-end gap-3 sm:gap-5">
+          <div className="mt-8 grid h-56 grid-cols-7 items-end gap-1.5 sm:gap-5">
             {bars.map((bar) => (
               <div key={bar.day} className="flex h-full flex-col items-center justify-end gap-2">
-                <div className="flex h-full w-full items-end justify-center gap-1.5">
+                <div className="flex h-full w-full items-end justify-center gap-1 sm:gap-1.5">
                   <div
                     style={{ height: `${bar.inbound}%` }}
-                    className="w-3 rounded-t-lg bg-slate-900 transition-all duration-500 sm:w-4"
+                    className="w-2.5 rounded-t-lg bg-slate-900 transition-all duration-500 sm:w-4"
                   />
                   <div
                     style={{ height: `${bar.outbound}%` }}
-                    className="w-3 rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-500 sm:w-4"
+                    className="w-2.5 rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-500 sm:w-4"
                   />
                 </div>
                 <span className="font-mono text-[11px] font-medium text-slate-500">

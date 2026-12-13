@@ -84,10 +84,10 @@ requests.post(
         <p className="mt-1 text-sm text-slate-500">{dict.admin.developers.subtitle}</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-6">
           {/* API Keys */}
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
               <KeyRound className="h-4 w-4 text-emerald-600" />
               <span>{dict.admin.developers.apiKeysTitle}</span>
@@ -108,7 +108,7 @@ requests.post(
           </div>
 
           {/* Webhooks */}
-          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
+          <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-6">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-950">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               <span>{dict.admin.developers.webhookTitle}</span>
@@ -159,7 +159,7 @@ requests.post(
         </div>
 
         {/* Code Snippet Card */}
-        <div className="min-w-0 rounded-3xl border border-slate-800 bg-[#071310] p-5 text-white shadow-xl sm:p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-3xl border border-slate-800 bg-[#071310] p-4 text-white shadow-xl sm:p-6 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <h2 className="flex items-center gap-2 text-sm font-extrabold">
               <Code2 className="h-4 w-4 text-emerald-400" />
@@ -185,7 +185,7 @@ requests.post(
 
           <pre
             dir="ltr"
-            className="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/80 p-5 font-mono text-xs leading-relaxed text-emerald-200"
+            className="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/80 p-3.5 font-mono text-[11px] leading-relaxed text-emerald-200 sm:p-5 sm:text-xs"
           >
             {snippets[langTab]}
           </pre>

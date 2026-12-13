@@ -261,8 +261,8 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
       )}
 
       {/* Filters */}
-      <div className="grid gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
-        <div className="relative sm:col-span-8">
+      <div className="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
+        <div className="relative min-w-0 sm:col-span-8">
           <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -274,7 +274,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-10 pe-4 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="sm:col-span-4">
+        <div className="min-w-0 sm:col-span-4">
           <CustomSelect
             value={statusFilter}
             onChange={setStatusFilter}
@@ -289,7 +289,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
       </div>
 
       {/* Closed Tickets List Table (Click to Open Dedicated Ticket Page) */}
-      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         {isLoading ? (
           <TableRowsSkeleton rows={pageSize} cols={5} />
         ) : (
@@ -386,7 +386,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
       {/* Create New Ticket Modal */}
       {newModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-slate-200 bg-white p-4 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-lg font-extrabold text-slate-950">

@@ -92,7 +92,7 @@ export function CustomSelect({
       }`;
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className="relative min-w-0 w-full">
       {label && (
         <label
           className={`mb-1.5 block text-xs font-semibold tracking-wide ${
@@ -156,7 +156,7 @@ export function CustomSelect({
 
       {open && (
         <div
-          className={`absolute z-50 mt-2 w-full min-w-[220px] overflow-hidden rounded-2xl border p-1.5 shadow-2xl backdrop-blur-xl transition-all ${
+          className={`absolute z-50 mt-2 w-full min-w-0 sm:min-w-[220px] overflow-hidden rounded-2xl border p-1.5 shadow-2xl backdrop-blur-xl transition-all ${
             dark
               ? "border-white/15 bg-slate-900/95 text-slate-100 shadow-black/60"
               : "border-slate-200/90 bg-white/95 text-slate-900 shadow-emerald-950/10"
@@ -301,7 +301,7 @@ export function MultiSelect({
   };
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className="relative min-w-0 w-full">
       {label && (
         <label
           className={`mb-1.5 block text-xs font-semibold ${
@@ -522,7 +522,7 @@ export function SmartRelationalSelect({
   };
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className="relative min-w-0 w-full">
       {label && (
         <label className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-700">
           {label}
@@ -604,10 +604,10 @@ export function SmartRelationalSelect({
       )}
 
       {open && (
-        <div className="absolute z-50 mt-2 w-full min-w-[260px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-2xl">
+        <div className="absolute z-50 mt-2 w-full min-w-0 sm:min-w-[260px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-2xl">
           {/* Search + Quick Add Header */}
           <div className="flex items-center gap-1.5 pb-2">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -661,7 +661,7 @@ export function SmartRelationalSelect({
                   value={draftMeta}
                   onChange={(e) => setDraftMeta(e.target.value)}
                   placeholder={quickAddMetaPlaceholder}
-                  className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                 />
                 <button
                   type="button"
