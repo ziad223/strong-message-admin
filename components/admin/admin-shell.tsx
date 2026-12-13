@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   Megaphone,
   Menu,
+  ScrollText,
   Settings,
   UserCircle,
   Users,
@@ -66,10 +67,15 @@ export function AdminShell({ locale, dict, children }: AdminShellProps) {
       icon: LifeBuoy,
     },
     {
+      href: `/${locale}/audit`,
+      label: locale === "ar" ? "سجل التدقيق والأمان" : "Security Audit Log",
+      icon: ScrollText,
+    },
+    {
       href: `/${locale}/notifications`,
-      label: locale === "ar" ? "الإشعارات والتدقيق" : "Notifications & Audit",
+      label: locale === "ar" ? "الإشعارات الأساسية" : "Notifications",
       icon: Bell,
-      badge: "3",
+      badge: "4",
     },
     { href: `/${locale}/settings`, label: dict.admin.nav.settings, icon: Settings },
     {

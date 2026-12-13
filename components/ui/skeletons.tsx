@@ -16,10 +16,57 @@ export function SkeletonBlock({
   );
 }
 
+export function TableRowsSkeleton({
+  rows = 5,
+  cols = 5,
+}: {
+  rows?: number;
+  cols?: number;
+}) {
+  return (
+    <div className="divide-y divide-slate-100 p-4">
+      {Array.from({ length: rows }).map((_, rIdx) => (
+        <div
+          key={rIdx}
+          className="grid items-center gap-4 py-3.5"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: cols }).map((__, cIdx) => (
+            <SkeletonBlock key={cIdx} className="h-4 w-full rounded-lg" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TicketDetailSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <SkeletonBlock className="h-9 w-36 rounded-xl" />
+        <SkeletonBlock className="h-9 w-44 rounded-xl" />
+      </div>
+      <div className="rounded-3xl border border-slate-200/70 bg-white p-6 space-y-4">
+        <div className="flex gap-2">
+          <SkeletonBlock className="h-6 w-20 rounded-lg" />
+          <SkeletonBlock className="h-6 w-24 rounded-full" />
+        </div>
+        <SkeletonBlock className="h-7 w-2/3 rounded-xl" />
+        <SkeletonBlock className="h-4 w-1/3 rounded-lg" />
+      </div>
+      <div className="rounded-3xl border border-slate-200/70 bg-white p-6 space-y-4">
+        <SkeletonBlock className="h-24 w-full rounded-2xl" />
+        <SkeletonBlock className="h-24 w-5/6 rounded-2xl" />
+        <SkeletonBlock className="h-24 w-full rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
 export function WebsiteSkeleton() {
   return (
     <div className="min-h-screen bg-[#f8faf9]">
-      {/* Navbar Skeleton */}
       <div className="border-b border-slate-200/70 bg-white/85 px-6 py-4">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -29,12 +76,6 @@ export function WebsiteSkeleton() {
               <SkeletonBlock className="h-2.5 w-24 rounded-md" />
             </div>
           </div>
-          <div className="hidden items-center gap-5 lg:flex">
-            <SkeletonBlock className="h-3.5 w-16 rounded-md" />
-            <SkeletonBlock className="h-3.5 w-20 rounded-md" />
-            <SkeletonBlock className="h-3.5 w-16 rounded-md" />
-            <SkeletonBlock className="h-3.5 w-16 rounded-md" />
-          </div>
           <div className="flex items-center gap-2.5">
             <SkeletonBlock className="h-9 w-20 rounded-xl" />
             <SkeletonBlock className="h-9 w-28 rounded-xl" />
@@ -42,24 +83,12 @@ export function WebsiteSkeleton() {
         </div>
       </div>
 
-      {/* Hero Skeleton */}
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
             <SkeletonBlock className="h-7 w-64 rounded-full" />
             <SkeletonBlock className="h-12 w-full rounded-2xl" />
-            <SkeletonBlock className="h-12 w-4/5 rounded-2xl" />
             <SkeletonBlock className="h-20 w-full rounded-2xl" />
-            <div className="flex gap-3 pt-2">
-              <SkeletonBlock className="h-12 w-44 rounded-2xl" />
-              <SkeletonBlock className="h-12 w-44 rounded-2xl" />
-            </div>
-            <div className="grid grid-cols-2 gap-3 pt-4 sm:grid-cols-4">
-              <SkeletonBlock className="h-20 rounded-2xl" />
-              <SkeletonBlock className="h-20 rounded-2xl" />
-              <SkeletonBlock className="h-20 rounded-2xl" />
-              <SkeletonBlock className="h-20 rounded-2xl" />
-            </div>
           </div>
           <div className="lg:col-span-6">
             <div className="rounded-[28px] bg-[#071713] p-6 shadow-xl">

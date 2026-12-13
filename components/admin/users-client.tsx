@@ -9,6 +9,9 @@ import {
   PrecisionInput,
   StatusBadge,
 } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
+import { appendSecurityAudit } from "@/lib/audit-store";
 
 interface AdminUserRow {
   id: string;
@@ -76,6 +79,17 @@ export function AdminUsersClient({ locale }: { locale: Locale }) {
     return true;
   });
 
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(filtered, 5);
+
   const handleAddUser = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
@@ -90,26 +104,44 @@ export function AdminUsersClient({ locale }: { locale: Locale }) {
       lastActive: "Invited",
     };
     setUsers([created, ...users]);
+    appendSecurityAudit({
+      category: "user_change",
+      actorName: isAr ? "سارة المنصور" : "Sarah Al-Mansoor",
+      actorUserId: "USR-ADM-101",
+      actorRole: "Owner",
+      actionAr: `إضافة مستخدم جديد ${created.name} بصلاحية ${created.role}`,
+      actionEn: `Added new user ${created.name} with role ${created.role}`,
+      target: newId,
+    });
     setName("");
     setEmail("");
     setPhone("");
     setModalOpen(false);
     setToast(
       isAr
-        ? `تمت إضافة المستخدم ${created.name} (${newId}) وتوثيق العملية في التدقيق`
-        : `User ${created.name} (${newId}) added and logged in audit`
+        ? `تمت إضافة المستخدم ${created.name} (${newId}) وتوثيق العملية في سجل التدقيق`
+        : `User ${created.name} (${newId}) added and logged in security audit`
     );
     setTimeout(() => setToast(""), 3500);
   };
 
   const toggleStatus = (id: string) => {
+    const targetUser = users.find((u) => u.id === id);
+    const nextState = targetUser?.status === "active" ? "suspended" : "active";
     setUsers((prev) =>
-      prev.map((u) =>
-        u.id === id
-          ? { ...u, status: u.status === "active" ? "suspended" : "active" }
-          : u
-      )
+      prev.map((u) => (u.id === id ? { ...u, status: nextState } : u))
     );
+    if (targetUser) {
+      appendSecurityAudit({
+        category: "user_change",
+        actorName: isAr ? "سارة المنصور" : "Sarah Al-Mansoor",
+        actorUserId: "USR-ADM-101",
+        actorRole: "Owner",
+        actionAr: `${nextState === "active" ? "تفعيل" : "إيقاف"} حساب المستخدم ${targetUser.name}`,
+        actionEn: `${nextState === "active" ? "Activated" : "Suspended"} user ${targetUser.name}`,
+        target: targetUser.id,
+      });
+    }
   };
 
   return (
@@ -170,6 +202,9 @@ export function AdminUsersClient({ locale }: { locale: Locale }) {
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/90 text-slate-500">
@@ -182,7 +217,7 @@ export function AdminUsersClient({ locale }: { locale: Locale }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((u) => (
+              {pageItems.map((u) => (
                 <tr key={u.id} className="hover:bg-emerald-50/30">
                   <td className="px-5 py-4 font-mono font-bold text-emerald-700">{u.id}</td>
                   <td className="px-5 py-4">
@@ -217,6 +252,16 @@ export function AdminUsersClient({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {modalOpen && (

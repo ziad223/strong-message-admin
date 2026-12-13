@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   BellRing,
   CheckCircle2,
@@ -13,6 +14,9 @@ import {
 import type { Locale } from "@/lib/i18n/config";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { PrecisionInput, StatusBadge } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
+import { appendSecurityAudit } from "@/lib/audit-store";
 
 interface RechargeAuditEntry {
   refId: string;
@@ -23,8 +27,6 @@ interface RechargeAuditEntry {
   method: string;
   time: string;
 }
-
-const AUDIT_NOTIFS_KEY = "store_message_admin_audit_notifs_v1";
 
 export function BillingClient({ locale }: { locale: Locale }) {
   const isAr = locale === "ar";
@@ -109,34 +111,22 @@ export function BillingClient({ locale }: { locale: Locale }) {
       userId: activeUserId,
     });
 
-    // Persist audit notification so Notifications Center displays who recharged
-    try {
-      const existingRaw = window.localStorage.getItem(AUDIT_NOTIFS_KEY);
-      const existing = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
-      const notif = {
-        id: refId,
-        category: "billing",
-        title: isAr
-          ? `تدقيق أمني: شحن رصيد +${resolvedAmount.toLocaleString("en-US")} ر.س بواسطة ${activeUser}`
-          : `Security Audit: +${resolvedAmount.toLocaleString("en-US")} SAR recharged by ${activeUser}`,
-        description: isAr
-          ? `تم تنفيذ العملية وتوثيقها بالمعرف ${refId} للمستخدم ${activeUserId} (صلاحية Owner).`
-          : `Logged transaction ${refId} by user ${activeUserId} (Owner) for backend audit sync.`,
-        time: isAr ? "الآن" : "Just now",
-        read: false,
-        href: `/${locale}/billing`,
-        actionLabel: isAr ? "سجل التدقيق المالي" : "View Billing Audit",
-      };
-      window.localStorage.setItem(
-        AUDIT_NOTIFS_KEY,
-        JSON.stringify([notif, ...existing])
-      );
-    } catch {
-      // ignore storage errors
-    }
+    // Record to Security Audit Log (cleanly separated from operational notifications)
+    appendSecurityAudit({
+      category: "wallet_recharge",
+      actorName: activeUser,
+      actorUserId: activeUserId,
+      actorRole: "Owner",
+      actionAr: `شحن رصيد محفظة Meta بمبلغ +${resolvedAmount.toLocaleString("en-US")} ر.س (Mada •••• 4421)`,
+      actionEn: `Recharged Meta wallet by +${resolvedAmount.toLocaleString("en-US")} SAR (Mada •••• 4421)`,
+      target: refId,
+    });
 
     setTimeout(() => setAuditAlert(null), 5000);
   };
+
+  const auditPaging = usePaginatedList(auditLogs, 5);
+  const invoicesPaging = usePaginatedList(invoices, 5);
 
   return (
     <div className="space-y-6">
@@ -322,10 +312,16 @@ export function BillingClient({ locale }: { locale: Locale }) {
                 : "Wallet Recharge Security & Audit Log"}
             </span>
           </h2>
-          <span className="font-mono text-[11px] text-slate-400">
-            API-Ready User Attribution
-          </span>
+          <Link
+            href={`/${locale}/audit`}
+            className="font-mono text-[11px] font-bold text-emerald-700 hover:underline"
+          >
+            {isAr ? "فتح سجل التدقيق الكامل ←" : "Open Full Audit Log →"}
+          </Link>
         </div>
+        {auditPaging.isLoading ? (
+          <TableRowsSkeleton rows={auditPaging.pageSize} cols={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
@@ -346,7 +342,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {auditLogs.map((log) => (
+              {auditPaging.pageItems.map((log) => (
                 <tr key={log.refId} className="hover:bg-slate-50/70">
                   <td className="px-5 py-4 font-mono font-bold text-slate-900">
                     {log.refId}
@@ -367,6 +363,16 @@ export function BillingClient({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={auditPaging.page}
+          pageSize={auditPaging.pageSize}
+          totalItems={auditPaging.totalItems}
+          totalPages={auditPaging.totalPages}
+          onPageChange={auditPaging.setPage}
+          onPageSizeChange={auditPaging.setPageSize}
+        />
       </div>
 
       {/* Invoices Table */}
@@ -376,6 +382,9 @@ export function BillingClient({ locale }: { locale: Locale }) {
             {isAr ? "سجل الفواتير الضريبية" : "Tax Invoices History"}
           </h2>
         </div>
+        {invoicesPaging.isLoading ? (
+          <TableRowsSkeleton rows={invoicesPaging.pageSize} cols={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
@@ -394,7 +403,7 @@ export function BillingClient({ locale }: { locale: Locale }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {invoices.map((inv) => (
+              {invoicesPaging.pageItems.map((inv) => (
                 <tr key={inv.id} className="hover:bg-slate-50/70">
                   <td className="px-5 py-4 font-mono font-bold text-slate-900">
                     {inv.id}
@@ -415,6 +424,16 @@ export function BillingClient({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={invoicesPaging.page}
+          pageSize={invoicesPaging.pageSize}
+          totalItems={invoicesPaging.totalItems}
+          totalPages={invoicesPaging.totalPages}
+          onPageChange={invoicesPaging.setPage}
+          onPageSizeChange={invoicesPaging.setPageSize}
+        />
       </div>
     </div>
   );

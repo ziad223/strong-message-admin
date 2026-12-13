@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { PrecisionInput, StatusBadge } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 
 interface CampaignRow {
   id: string;
@@ -100,6 +102,17 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
     setTimeout(() => setToast(false), 3000);
   };
 
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(campaigns, 5);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -129,6 +142,9 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
 
       {/* Campaigns Table */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={7} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
@@ -157,7 +173,7 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {campaigns.map((cmp) => {
+              {pageItems.map((cmp) => {
                 const pct = cmp.total > 0 ? Math.round((cmp.delivered / cmp.total) * 100) : 0;
                 return (
                   <tr key={cmp.id} className="hover:bg-slate-50/60">
@@ -219,6 +235,16 @@ export function CampaignsClient({ locale, dict }: { locale: Locale; dict: Dictio
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Modal for New Campaign */}

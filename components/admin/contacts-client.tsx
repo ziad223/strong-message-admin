@@ -10,6 +10,8 @@ import {
   PrecisionInput,
   StatusBadge,
 } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 
 interface ContactRow {
   id: string;
@@ -101,6 +103,17 @@ export function ContactsClient({ locale }: { locale: Locale }) {
     if (segmentFilter !== "all" && c.segment !== segmentFilter) return false;
     return true;
   });
+
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(filtered, 5);
 
   const handleAddContact = (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,6 +216,9 @@ export function ContactsClient({ locale }: { locale: Locale }) {
 
       {/* Contacts Table */}
       <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={6} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
@@ -228,7 +244,7 @@ export function ContactsClient({ locale }: { locale: Locale }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((c) => (
+              {pageItems.map((c) => (
                 <tr key={c.id} className="hover:bg-emerald-50/35">
                   <td className="px-5 py-4">
                     <div className="font-bold text-slate-950">{c.name}</div>
@@ -270,6 +286,16 @@ export function ContactsClient({ locale }: { locale: Locale }) {
             </tbody>
           </table>
         </div>
+        )}
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Add Contact Modal */}

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/custom-fields";
 import { ImagePickerCard } from "@/components/ui/image-picker";
 import { usePlatformConfig } from "@/lib/platform-config";
+import { appendSecurityAudit } from "@/lib/audit-store";
 
 export function SettingsClient({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const isAr = locale === "ar";
@@ -65,6 +66,15 @@ export function SettingsClient({ locale, dict }: { locale: Locale; dict: Diction
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    appendSecurityAudit({
+      category: "admin_edit",
+      actorName: isAr ? "سارة المنصور" : "Sarah Al-Mansoor",
+      actorUserId: "USR-ADM-101",
+      actorRole: "Owner",
+      actionAr: "تعديل إعدادات المتجر والقناة وساعات العمل",
+      actionEn: "Modified merchant admin settings and channel configuration",
+      target: "Workspace Settings",
+    });
     setSaved(true);
     setTimeout(() => setSaved(false), 2600);
   };

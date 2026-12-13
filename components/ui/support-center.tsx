@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowUpRight,
   CheckCircle2,
   ImagePlus,
   LifeBuoy,
-  MessageSquare,
+  Lock,
   Plus,
   Search,
-  Send,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
@@ -24,6 +24,8 @@ import {
   PrecisionTextarea,
   StatusBadge,
 } from "@/components/ui/custom-fields";
+import { PaginationBar, usePaginatedList } from "@/components/ui/pagination-bar";
+import { TableRowsSkeleton } from "@/components/ui/skeletons";
 import {
   nextTicketId,
   type SupportTicket,
@@ -41,11 +43,9 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
   const isSuper = mode === "super-admin";
   const [tickets, setTickets] = useSupportTickets();
 
-  const [selectedId, setSelectedId] = useState<string>("01-2026");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [newModalOpen, setNewModalOpen] = useState(false);
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   // New Ticket Form
   const [title, setTitle] = useState("");
@@ -54,10 +54,6 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
   const [priority, setPriority] = useState<SupportTicket["priority"]>("high");
   const [errorCode, setErrorCode] = useState("");
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
-
-  // Reply composer
-  const [replyText, setReplyText] = useState("");
-  const [replyImages, setReplyImages] = useState<string[]>([]);
   const [toastMsg, setToastMsg] = useState("");
 
   const [errorOptions, setErrorOptions] = useState<SelectOption[]>([
@@ -87,7 +83,6 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
     },
   ]);
 
-  // Read error prefill from Error Log deep link (?errorCode=...&title=...)
   useEffect(() => {
     try {
       const sp = new URLSearchParams(window.location.search);
@@ -100,7 +95,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
         setNewModalOpen(true);
       }
     } catch {
-      // ignore URL parse error
+      // ignore
     }
   }, []);
 
@@ -119,27 +114,28 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
     return true;
   });
 
-  const activeTicket =
-    visibleTickets.find((t) => t.id === selectedId) ?? visibleTickets[0] ?? null;
+  const {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = usePaginatedList(visibleTickets, 5);
 
-  const handleImageUpload = (
-    files: FileList | null,
-    target: "ticket" | "reply"
-  ) => {
+  const handleImageUpload = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     Array.from(files).forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
         const result = typeof reader.result === "string" ? reader.result : "";
         if (!result) return;
-        if (target === "ticket") {
-          setAttachments((prev) => [
-            ...prev,
-            { id: `att-${Date.now()}-${Math.random()}`, name: file.name, dataUrl: result },
-          ]);
-        } else {
-          setReplyImages((prev) => [...prev, result]);
-        }
+        setAttachments((prev) => [
+          ...prev,
+          { id: `att-${Date.now()}-${Math.random()}`, name: file.name, dataUrl: result },
+        ]);
       };
       reader.readAsDataURL(file);
     });
@@ -162,7 +158,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
       tenantName: "متجر نخبة العود (Nukhba Oud)",
       createdBy: isSuper ? "طارق المنصور" : "سارة المنصور",
       createdByUserId: isSuper ? "USR-SA-001" : "USR-ADM-101",
-      createdAt: "2026-12-13 15:45",
+      createdAt: "2026-12-13 Now",
       attachments,
       messages: [
         {
@@ -176,9 +172,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
       ],
     };
 
-    const nextList = [created, ...tickets];
-    setTickets(nextList);
-    setSelectedId(newId);
+    setTickets([created, ...tickets]);
     setTitle("");
     setDescription("");
     setErrorCode("");
@@ -186,51 +180,20 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
     setNewModalOpen(false);
     setToastMsg(
       isAr
-        ? `تم إنشاء تذكرة الدعم رقم ${newId} وإرسالها بنجاح`
-        : `Support ticket ${newId} created successfully`
+        ? `تم إنشاء تذكرة الدعم رقم #${newId} — اضغط على التذكرة لفتح صفحتها`
+        : `Support ticket #${newId} created — click to open its page`
     );
-    setTimeout(() => setToastMsg(""), 3500);
-  };
-
-  const handleSendReply = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeTicket || (!replyText.trim() && replyImages.length === 0)) return;
-
-    const newReply = {
-      id: `m-${Date.now()}`,
-      senderName: isSuper ? "طارق المنصور — دعم المنصة" : "سارة المنصور",
-      senderRole: mode,
-      body: replyText.trim() || (isAr ? "مرفق صورة توضيحية" : "Attached screenshot"),
-      images: replyImages.length > 0 ? replyImages : undefined,
-      time: "Now",
-    };
-
-    const nextList = tickets.map((t) =>
-      t.id === activeTicket.id
-        ? {
-            ...t,
-            status:
-              isSuper && t.status === "open" ? ("in_progress" as const) : t.status,
-            messages: [...t.messages, newReply],
-          }
-        : t
-    );
-
-    setTickets(nextList);
-    setReplyText("");
-    setReplyImages([]);
-  };
-
-  const updateTicketStatus = (status: SupportTicket["status"]) => {
-    if (!activeTicket) return;
-    setTickets(
-      tickets.map((t) => (t.id === activeTicket.id ? { ...t, status } : t))
-    );
+    setTimeout(() => setToastMsg(""), 4000);
   };
 
   const statusBadge = (s: SupportTicket["status"]) => {
     if (s === "resolved")
-      return <StatusBadge tone="emerald">{isAr ? "تم الحل" : "Resolved"}</StatusBadge>;
+      return (
+        <StatusBadge tone="slate">
+          <Lock className="h-3 w-3" />
+          {isAr ? "مغلقة / تم الحل" : "Closed & Resolved"}
+        </StatusBadge>
+      );
     if (s === "in_progress")
       return (
         <StatusBadge tone="amber" pulse>
@@ -238,7 +201,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
         </StatusBadge>
       );
     return (
-      <StatusBadge tone="rose" pulse>
+      <StatusBadge tone="emerald" pulse>
         {isAr ? "مفتوحة" : "Open"}
       </StatusBadge>
     );
@@ -253,11 +216,11 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
             <span>
               {isSuper
                 ? isAr
-                  ? "مركز الرد على تذاكر المتاجر"
+                  ? "مركز الرد وإغلاق التذاكر"
                   : "Platform Support Desk"
                 : isAr
-                  ? "الدعم الفني المباشر"
-                  : "Direct Technical Support"}
+                  ? "تذاكر الدعم الفني"
+                  : "Merchant Support Desk"}
             </span>
           </div>
           <h1 className="mt-2 text-2xl font-extrabold text-slate-950">
@@ -272,11 +235,11 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
           <p className="mt-1 text-sm text-slate-500">
             {isSuper
               ? isAr
-                ? "تابع مشاكل المتاجر، افحص الصور والأخطاء المسجلة، ورد مباشرة من لوحة السوبر أدمن."
-                : "Inspect merchant issues, attached screenshots, and error codes directly from Super Admin."
+                ? "اضغط على أي تذكرة لفتح صفحتها المستقلة والرد عليها أو إغلاقها بعد الحل."
+                : "Click any ticket to open its dedicated page, reply to the tenant, or close it."
               : isAr
-                ? "افتح تذكرة دعم برقم فريد (مثال 01-2026) مع إرفاق الصور ورمز الخطأ وتابع رد الإدارة."
-                : "Open uniquely numbered support tickets (e.g. 01-2026) with screenshots and error codes."}
+                ? "كل تذكرة لها صفحة مستقلة؛ اضغط على التذكرة لعرض التفاصيل والردود (يتم إغلاق التذكرة عبر السوبر أدمن فقط)."
+                : "Each ticket opens in its own page. Only Super Admin support can close/resolve a ticket."}
           </p>
         </div>
 
@@ -297,291 +260,127 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Ticket List Column */}
-        <div className="space-y-3 lg:col-span-5">
-          <div className="grid gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:grid-cols-12">
-            <div className="relative sm:col-span-7">
-              <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={isAr ? "بحث برقم التذكرة 01-2026..." : "Search ID 01-2026..."}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 ps-8 pe-3 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div className="sm:col-span-5">
-              <CustomSelect
-                size="sm"
-                value={statusFilter}
-                onChange={setStatusFilter}
-                options={[
-                  { value: "all", label: isAr ? "كل الحالات" : "All" },
-                  { value: "open", label: isAr ? "مفتوحة" : "Open" },
-                  { value: "in_progress", label: isAr ? "قيد المعالجة" : "In Progress" },
-                  { value: "resolved", label: isAr ? "تم الحل" : "Resolved" },
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            {visibleTickets.length === 0 ? (
-              <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-                {isAr ? "لا توجد تذاكر مطابقة." : "No matching tickets found."}
-              </div>
-            ) : (
-              visibleTickets.map((t) => {
-                const active = activeTicket?.id === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setSelectedId(t.id)}
-                    className={`w-full rounded-2xl border p-4 text-start transition cursor-pointer ${
-                      active
-                        ? "border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-500/15"
-                        : "border-slate-200 bg-white hover:border-emerald-300"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        dir="ltr"
-                        className="rounded-lg bg-slate-950 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-emerald-400"
-                      >
-                        #{t.id}
-                      </span>
-                      {statusBadge(t.status)}
-                    </div>
-                    <div className="mt-2.5 text-sm font-extrabold text-slate-950">
-                      {t.title}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                      <span>{t.tenantName}</span>
-                      <span className="font-mono">{t.createdAt}</span>
-                    </div>
-                    {t.errorCode && (
-                      <div className="mt-2 inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-900">
-                        <AlertTriangle className="h-3 w-3" />
-                        {t.errorCode}
-                      </div>
-                    )}
-                  </button>
-                );
-              })
-            )}
-          </div>
+      {/* Filters */}
+      <div className="grid gap-3 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:grid-cols-12">
+        <div className="relative sm:col-span-8">
+          <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={
+              isAr ? "ابحث برقم التذكرة 01-2026 أو العنوان أو رمز الخطأ..." : "Search ID 01-2026, title, or error code..."
+            }
+            className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 ps-10 pe-4 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
+          />
         </div>
+        <div className="sm:col-span-4">
+          <CustomSelect
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "all", label: isAr ? "جميع الحالات" : "All Statuses" },
+              { value: "open", label: isAr ? "مفتوحة" : "Open" },
+              { value: "in_progress", label: isAr ? "قيد المعالجة" : "In Progress" },
+              { value: "resolved", label: isAr ? "مغلقة / تم الحل" : "Closed & Resolved" },
+            ]}
+          />
+        </div>
+      </div>
 
-        {/* Active Ticket Thread & Reply Column */}
-        <div className="lg:col-span-7">
-          {activeTicket ? (
-            <div className="flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-              {/* Ticket Header */}
-              <div className="border-b border-slate-100 bg-slate-50/70 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        dir="ltr"
-                        className="rounded-lg bg-slate-950 px-2.5 py-1 font-mono text-xs font-extrabold text-emerald-400"
-                      >
-                        #{activeTicket.id}
-                      </span>
-                      {statusBadge(activeTicket.status)}
-                      {activeTicket.errorCode && (
-                        <span className="rounded-lg bg-rose-100 px-2.5 py-1 font-mono text-[11px] font-bold text-rose-900">
-                          {activeTicket.errorCode}
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="mt-3 text-lg font-extrabold text-slate-950">
-                      {activeTicket.title}
-                    </h2>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {activeTicket.tenantName} • {activeTicket.createdBy} (
-                      <span dir="ltr" className="font-mono">
-                        {activeTicket.createdByUserId}
-                      </span>
-                      )
-                    </div>
-                  </div>
-
-                  {isSuper && (
-                    <div className="w-44">
-                      <CustomSelect
-                        size="sm"
-                        value={activeTicket.status}
-                        onChange={(v) =>
-                          updateTicketStatus(v as SupportTicket["status"])
-                        }
-                        options={[
-                          { value: "open", label: isAr ? "مفتوحة" : "Open" },
-                          {
-                            value: "in_progress",
-                            label: isAr ? "قيد المعالجة" : "In Progress",
-                          },
-                          { value: "resolved", label: isAr ? "تم الحل" : "Resolved" },
-                        ]}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Attached Screenshots */}
-                {activeTicket.attachments.length > 0 && (
-                  <div className="mt-4">
-                    <div className="mb-1.5 text-[11px] font-bold text-slate-500">
-                      {isAr ? "الصور المرفقة:" : "Attached Screenshots:"}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {activeTicket.attachments.map((att) => (
-                        <button
-                          key={att.id}
-                          type="button"
-                          onClick={() => setLightboxUrl(att.dataUrl)}
-                          className="group relative h-16 w-24 overflow-hidden rounded-xl border border-slate-200 bg-white cursor-pointer"
+      {/* Closed Tickets List Table (Click to Open Dedicated Ticket Page) */}
+      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+        {isLoading ? (
+          <TableRowsSkeleton rows={pageSize} cols={5} />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-xs">
+              <thead className="border-b border-slate-100 bg-slate-50/90 text-slate-500">
+                <tr>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? "رقم التذكرة" : "Ticket ID"}
+                  </th>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? "العنوان والمتجر" : "Subject & Tenant"}
+                  </th>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? "الخطأ المرتبط" : "Error Code"}
+                  </th>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? "الحالة" : "Status"}
+                  </th>
+                  <th className="px-5 py-4 text-start font-bold">
+                    {isAr ? "التفاصيل" : "Action"}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pageItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-8 text-center text-slate-400">
+                      {isAr ? "لا توجد تذاكر مطابقة." : "No matching tickets found."}
+                    </td>
+                  </tr>
+                ) : (
+                  pageItems.map((t) => (
+                    <tr key={t.id} className="transition-colors hover:bg-emerald-50/35">
+                      <td className="px-5 py-4">
+                        <span
+                          dir="ltr"
+                          className="rounded-lg bg-slate-950 px-2.5 py-1 font-mono text-[11px] font-extrabold text-emerald-400"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={att.dataUrl}
-                            alt={att.name}
-                            className="h-full w-full object-cover transition group-hover:scale-105"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Conversation Thread */}
-              <div className="max-h-[400px] flex-1 space-y-3 overflow-y-auto bg-[#f8faf9] p-5">
-                {activeTicket.messages.map((m) => {
-                  const isStaff = m.senderRole === "super-admin";
-                  return (
-                    <div
-                      key={m.id}
-                      className={`rounded-2xl border p-4 text-xs leading-relaxed ${
-                        isStaff
-                          ? "border-emerald-200 bg-emerald-50/70"
-                          : "border-slate-200 bg-white"
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/60">
-                        <span className="inline-flex items-center gap-1.5 font-extrabold text-slate-900">
-                          {isStaff ? (
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-                          ) : (
-                            <MessageSquare className="h-3.5 w-3.5 text-slate-500" />
-                          )}
-                          <span>{m.senderName}</span>
+                          #{t.id}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400">
-                          {m.time}
-                        </span>
-                      </div>
-                      <p className="mt-2.5 text-slate-700">{m.body}</p>
-                      {m.images && m.images.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap gap-2">
-                          {m.images.map((img, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => setLightboxUrl(img)}
-                              className="h-16 w-24 overflow-hidden rounded-lg border border-slate-200 cursor-pointer"
-                            >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={img}
-                                alt="Attachment"
-                                className="h-full w-full object-cover"
-                              />
-                            </button>
-                          ))}
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link
+                          href={`/${locale}/support/${t.id}`}
+                          className="font-extrabold text-slate-950 hover:text-emerald-700 hover:underline"
+                        >
+                          {t.title}
+                        </Link>
+                        <div className="mt-0.5 text-[11px] text-slate-500">
+                          {t.tenantName} • {t.messages.length}{" "}
+                          {isAr ? "رسائل" : "messages"} • {t.createdAt}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Live Reply Form */}
-              <form
-                onSubmit={handleSendReply}
-                className="border-t border-slate-200 bg-white p-4 space-y-3"
-              >
-                {replyImages.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {replyImages.map((img, i) => (
-                      <div
-                        key={i}
-                        className="relative h-14 w-20 overflow-hidden rounded-xl border border-slate-200"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={img} alt="Reply" className="h-full w-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReplyImages((prev) => prev.filter((_, idx) => idx !== i))
-                          }
-                          className="absolute top-0.5 end-0.5 rounded-full bg-slate-950/80 p-0.5 text-white cursor-pointer"
+                      </td>
+                      <td className="px-5 py-4">
+                        {t.errorCode ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-900">
+                            <AlertTriangle className="h-3 w-3" />
+                            {t.errorCode}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">{statusBadge(t.status)}</td>
+                      <td className="px-5 py-4">
+                        <Link
+                          href={`/${locale}/support/${t.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-[11px] font-bold text-white transition hover:bg-slate-800 whitespace-nowrap"
                         >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                          <span>{isAr ? "فتح التذكرة" : "Open Ticket"}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-emerald-400" />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
                 )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                  <div className="flex-1">
-                    <textarea
-                      rows={2}
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      placeholder={
-                        isSuper
-                          ? isAr
-                            ? "اكتب رد الدعم الفني للعميل..."
-                            : "Write support reply to merchant..."
-                          : isAr
-                            ? "أضف متابعة أو توضيح على التذكرة..."
-                            : "Add a follow-up message..."
-                      }
-                      className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                      <ImagePlus className="h-4 w-4 text-emerald-600" />
-                      <span>{isAr ? "صورة" : "Image"}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={(e) => handleImageUpload(e.target.files, "reply")}
-                        className="hidden"
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
-                    >
-                      <Send className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>{isAr ? "إرسال الرد" : "Send Reply"}</span>
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-              {isAr ? "اختر تذكرة لعرض التفاصيل." : "Select a ticket to view details."}
-            </div>
-          )}
-        </div>
+        <PaginationBar
+          locale={locale}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Create New Ticket Modal */}
@@ -594,8 +393,8 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
                   {isAr ? "فتح تذكرة دعم فني جديدة" : "Open New Support Ticket"}
                 </h2>
                 <p className="mt-0.5 font-mono text-[11px] font-bold text-emerald-700">
-                  {isAr ? "الرقم الفريد التلقائي:" : "Next Unique ID:"}{" "}
-                  #{nextTicketId(tickets, 2026)}
+                  {isAr ? "الرقم الفريد التلقائي:" : "Next Unique ID:"} #
+                  {nextTicketId(tickets, 2026)}
                 </p>
               </div>
               <button
@@ -696,7 +495,7 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(e) => handleImageUpload(e.target.files, "ticket")}
+                    onChange={(e) => handleImageUpload(e.target.files)}
                     className="hidden"
                   />
                 </label>
@@ -745,23 +544,6 @@ export function SupportCenter({ locale, mode }: SupportCenterProps) {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Lightbox Preview */}
-      {lightboxUrl && (
-        <div
-          onClick={() => setLightboxUrl(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm"
-        >
-          <div className="relative max-h-[85vh] max-w-4xl overflow-hidden rounded-2xl bg-white p-2 shadow-2xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={lightboxUrl}
-              alt="Preview"
-              className="max-h-[80vh] w-auto rounded-xl object-contain"
-            />
           </div>
         </div>
       )}

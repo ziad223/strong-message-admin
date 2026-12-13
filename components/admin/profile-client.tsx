@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/custom-fields";
 import { ImagePickerCard } from "@/components/ui/image-picker";
 import { usePlatformConfig } from "@/lib/platform-config";
+import { appendSecurityAudit } from "@/lib/audit-store";
 
 interface ProfileClientProps {
   locale: Locale;
@@ -149,6 +150,15 @@ export function ProfileClient({ locale, mode = "admin" }: ProfileClientProps) {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    appendSecurityAudit({
+      category: "admin_edit",
+      actorName: fullName,
+      actorUserId: "USR-ADM-101",
+      actorRole: "Owner",
+      actionAr: "تعديل بيانات الحساب والملف الشخصي للأدمن",
+      actionEn: "Updated admin account profile settings",
+      target: "USR-ADM-101",
+    });
     setSavedBanner(true);
     setTimeout(() => setSavedBanner(false), 3000);
   };
@@ -158,6 +168,15 @@ export function ProfileClient({ locale, mode = "admin" }: ProfileClientProps) {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
+    appendSecurityAudit({
+      category: "password_change",
+      actorName: fullName,
+      actorUserId: "USR-ADM-101",
+      actorRole: "Owner",
+      actionAr: "تغيير كلمة المرور وتأمين الجلسات النشطة",
+      actionEn: "Changed account password and secured active sessions",
+      target: "USR-ADM-101",
+    });
     setPasswordBanner(true);
     setTimeout(() => setPasswordBanner(false), 3000);
   };
@@ -165,8 +184,9 @@ export function ProfileClient({ locale, mode = "admin" }: ProfileClientProps) {
   const handlePlanRequestSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const chosen = config.plans.find((p) => p.id === targetPlanId) ?? currentPlan;
+    const reqId = `REQ-2026-${Math.floor(15 + Math.random() * 80)}`;
     const newReq: PlanRequestRow = {
-      id: `REQ-2026-${Math.floor(15 + Math.random() * 80)}`,
+      id: reqId,
       type: reqType,
       planId: chosen.id,
       planName: isAr ? chosen.nameAr : chosen.nameEn,
@@ -184,6 +204,15 @@ export function ProfileClient({ locale, mode = "admin" }: ProfileClientProps) {
       date: "2026-12-13",
     };
     setPlanRequests([newReq, ...planRequests]);
+    appendSecurityAudit({
+      category: "plan_change",
+      actorName: fullName,
+      actorUserId: "USR-ADM-101",
+      actorRole: "Owner",
+      actionAr: `${reqType === "renew" ? "طلب تجديد" : "طلب تغيير"} الباقة إلى ${chosen.nameAr} (${reqCycle})`,
+      actionEn: `Submitted plan ${reqType} request to ${chosen.nameEn} (${reqCycle})`,
+      target: reqId,
+    });
     setReqNotes("");
     setReqToast(true);
     setTimeout(() => setReqToast(false), 3500);
